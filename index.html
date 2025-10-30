@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Radio Futura — Radio + Chat</title>
+<style>
+  :root{
+    --bg:#05070f; --panel:#0b1020; --accent:#2aa3ff; --accent2:#6cc4ff;
+    --text:#e7f1ff; --muted:#8fa7c4;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    background: radial-gradient(1200px 800px at 20% 0%, rgba(42,163,255,.12), transparent 60%),
+                radial-gradient(900px 600px at 80% 30%, rgba(108,196,255,.10), transparent 60%),
+                var(--bg);
+    color:var(--text);
+  }
+  .glow{position:fixed; inset:-10% -10% auto -10%; height:40%;
+    background: radial-gradient(closest-side, rgba(42,163,255,.15), transparent 70%);
+    filter: blur(40px); pointer-events:none; animation: float 10s ease-in-out infinite alternate;}
+  @keyframes float{from{transform:translateY(-12px)}to{transform:translateY(8px)}}
+
+  .wrap{min-height:100%; padding-bottom:140px; display:flex; flex-direction:column; gap:18px;}
+  header{padding:18px 16px 0; text-align:center}
+  header h1{margin:6px 0 2px; font-weight:700; letter-spacing:.5px}
+  header p{margin:0; color:var(--muted); font-size:.95rem}
+
+  /* CHAT clásico (caja abierta) */
+  .chat-panel{
+    width:min(1100px,95vw); margin:8px auto 16px;
+    background: linear-gradient(180deg, rgba(42,163,255,.08), rgba(42,163,255,.03));
+    border:1px solid rgba(108,196,255,.18);
+    box-shadow:0 6px 24px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.02);
+    border-radius:18px; overflow:hidden;
+  }
+  .chat-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px; background:rgba(11,16,32,.75); backdrop-filter: blur(6px);
+    border-bottom:1px solid rgba(108,196,255,.18);
+  }
+  .chat-head .title{display:flex; gap:10px; align-items:center}
+  .dot{width:10px; height:10px; border-radius:50%;
+    background: radial-gradient(circle at 40% 35%, #8ff, #29f);
+    box-shadow:0 0 12px 3px rgba(42,163,255,.6)}
+  .welcome{padding:10px 16px; font-size:.92rem; color:var(--text); background:rgba(11,16,32,.55);
+    border-bottom:1px solid rgba(108,196,255,.18)}
+  .welcome b{color:var(--accent)}
+  .chat-body{height:420px; background:var(--panel)}
+  .chat-body iframe{width:100%; height:100%; border:0}
+  .chat-note{padding:10px 16px; font-size:.85rem; color:var(--muted);
+    background:rgba(11,16,32,.55); border-top:1px solid rgba(108,196,255,.18)}
+  .chat-note a{color:var(--accent2); text-decoration:none}
+
+  /* PLAYER fijo abajo */
+  .player{
+    position:fixed; left:0; right:0; bottom:0;
+    background: linear-gradient(180deg, rgba(11,16,32,.85), rgba(5,7,15,.96));
+    backdrop-filter: blur(8px);
+    border-top:1px solid rgba(108,196,255,.25);
+    box-shadow:0 -10px 30px rgba(0,0,0,.45);
+  }
+  .player-inner{
+    display:grid; grid-template-columns: 120px 1fr auto; align-items:center;
+    gap:14px; padding:12px 16px; width:min(1100px,100%); margin:0 auto;
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.4px}
+  .brand .logo{width:38px; height:38px; border-radius:10px;
+    background:radial-gradient(circle at 35% 30%, #8ff, #29f);
+    box-shadow:0 0 20px 6px rgba(42,163,255,.45)}
+  .status{font-size:.84rem; color:var(--muted); margin-top:4px}
+
+  /* Visualizador CSS (compatible sin CORS) */
+  .viz-wrap{
+    height:70px; width:100%;
+    background: linear-gradient(180deg, rgba(42,163,255,.08), rgba(42,163,255,.02));
+    border-radius:14px; border:1px solid rgba(108,196,255,.2);
+    overflow:hidden; display:flex; align-items:flex-end; gap:6px; padding:0 6px;
+  }
+  .bar{width:8px; border-radius:6px 6px 0 0;
+    background:linear-gradient(180deg, rgba(108,196,255,.95), rgba(42,163,255,.6));
+    box-shadow:0 0 18px rgba(42,163,255,.55);
+    height:12px; animation:bounce 1.2s infinite ease-in-out}
+  .viz-wrap .bar:nth-child(odd){animation-duration:1.35s}
+  .viz-wrap .bar:nth-child(3n){animation-duration:1.1s}
+  .viz-wrap .bar:nth-child(5n){animation-duration:1.5s}
+  @keyframes bounce{0%,100%{height:10%}50%{height:90%}}
+
+  .controls{display:flex; align-items:center; gap:12px}
+  .btn{
+    height:44px; width:44px; border-radius:12px; cursor:pointer; border:1px solid rgba(108,196,255,.3);
+    background: radial-gradient(120% 120% at 30% 20%, rgba(42,163,255,.35), rgba(42,163,255,.15));
+    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 12px rgba(42,163,255,.25);
+    color:var(--text); display:grid; place-items:center;
+    transition:transform .08s ease, filter .2s ease
+  }
+  .btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px) scale(.98)}
+  .btn.secondary{background:rgba(20,30,55,.55); border:1px solid rgba(108,196,255,.22)}
+  .vol{display:flex; align-items:center; gap:10px; margin-left:6px; color:var(--muted); font-size:.9rem}
+  input[type="range"]{-webkit-appearance:none; appearance:none; height:6px; width:150px; border-radius:999px; background:rgba(108,196,255,.25); outline:none}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px 2px rgba(42,163,255,.7); cursor:pointer; border:none}
+
+  /* Overlay de desbloqueo si el autoplay es bloqueado */
+  .gate{
+    position:fixed; inset:0; display:none; place-items:center;
+    background:rgba(5,7,15,.85); z-index:9999; text-align:center; padding:24px;
+  }
+  .gate .box{
+    max-width:520px; background:rgba(11,16,32,.8);
+    border:1px solid rgba(108,196,255,.25); border-radius:16px; padding:20px;
+    box-shadow:0 12px 32px rgba(0,0,0,.5)
+  }
+  .gate h2{margin:0 0 8px}
+  .gate p{margin:0 0 16px; color:var(--muted)}
+  .gate button{
+    padding:10px 16px; border-radius:10px; border:1px solid rgba(108,196,255,.3);
+    background:radial-gradient(120% 120% at 30% 20%, rgba(42,163,255,.35), rgba(42,163,255,.15));
+    color:var(--text); font-weight:600; cursor:pointer;
+  }
+
+  @media (max-width:800px){
+    .player-inner{grid-template-columns:1fr; gap:10px}
+    .controls{justify-content:center}
+    .vol input[type="range"]{width:120px}
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<div class="wrap">
+  <header>
+    <h1>Radio <span style="color:var(--accent)">Futura</span></h1>
+    <p>En vivo 24/7 · Estilo Noche Mágica ✨</p>
+  </header>
+
+  <!-- CHAT clásico, solo nickname (hack.chat, sala #radiofutura) -->
+  <section class="chat-panel" aria-label="Chat de la comunidad">
+    <div class="chat-head">
+      <div class="title">
+        <div class="dot" aria-hidden="true"></div>
+        <div>
+          <div style="font-weight:700">Chat en vivo</div>
+          <div style="font-size:.85rem; color:var(--muted)">Escribe tu apodo y entra — sin redes sociales</div>
+        </div>
+      </div>
+      <div style="font-size:.85rem; color:var(--muted)">#RadioFutura</div>
+    </div>
+
+    <!-- Mensaje de bienvenida -->
+    <div class="welcome"><b>Bienvenido al Chat Oficial de Radio Futura</b> — respeta a los demás y disfruta la música 🎧</div>
+
+    <div class="chat-body">
+      <!-- hack.chat: solo pide nickname (apodo) y entra al canal #radiofutura -->
+      <iframe
+        src="https://hack.chat/?radiofutura"
+        title="Chat Radio Futura">
+      </iframe>
+    </div>
+    <div class="chat-note">
+      Si alguien prefiere abrir el chat en pantalla completa, usa este enlace:
+      <a href="https://hack.chat/?radiofutura" target="_blank" rel="noopener">Abrir chat en otra pestaña</a>.
+      (Entra con un <i>nickname</i> y listo).
+    </div>
+  </section>
+</div>
+
+<!-- PLAYER fijo abajo -->
+<div class="player" role="region" aria-label="Reproductor de radio">
+  <div class="player-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <div>Radio Futura</div>
+        <div id="status" class="status">Conectando…</div>
+      </div>
+    </div>
+
+    <div class="viz-wrap" aria-hidden="true" id="viz">
+      <!-- Barras CSS (compatibles sin CORS) -->
+      <!-- 24 barras con desfases -->
+      <div class="bar" style="animation-delay:.00s"></div>
+      <div class="bar" style="animation-delay:.05s"></div>
+      <div class="bar" style="animation-delay:.10s"></div>
+      <div class="bar" style="animation-delay:.15s"></div>
+      <div class="bar" style="animation-delay:.20s"></div>
+      <div class="bar" style="animation-delay:.25s"></div>
+      <div class="bar" style="animation-delay:.30s"></div>
+      <div class="bar" style="animation-delay:.35s"></div>
+      <div class="bar" style="animation-delay:.40s"></div>
+      <div class="bar" style="animation-delay:.45s"></div>
+      <div class="bar" style="animation-delay:.50s"></div>
+      <div class="bar" style="animation-delay:.55s"></div>
+      <div class="bar" style="animation-delay:.60s"></div>
+      <div class="bar" style="animation-delay:.65s"></div>
+      <div class="bar" style="animation-delay:.70s"></div>
+      <div class="bar" style="animation-delay:.75s"></div>
+      <div class="bar" style="animation-delay:.80s"></div>
+      <div class="bar" style="animation-delay:.85s"></div>
+      <div class="bar" style="animation-delay:.90s"></div>
+      <div class="bar" style="animation-delay:.95s"></div>
+      <div class="bar" style="animation-delay:1.00s"></div>
+      <div class="bar" style="animation-delay:1.05s"></div>
+      <div class="bar" style="animation-delay:1.10s"></div>
+      <div class="bar" style="animation-delay:1.15s"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="playBtn" title="Reproducir/Pausar">
+        <svg id="iconPlay" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iconPause" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
+
+      <button class="btn secondary" id="stopBtn" title="Reiniciar stream">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 6V4l-8 8 8 8v-2l-6-6 6-6zm4-2h2v16h-2z"/></svg>
+      </button>
+
+      <button class="btn secondary" id="muteBtn" title="Silenciar/Activar">
+        <svg id="iconVol" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 9v6h4l5 5V4L9 9H5z"/></svg>
+        <svg id="iconMute" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12l3.5 3.5-1.5 1.5L15 13.5l-3 3V4l5 5 2.5-2.5L21 8l-4.5 4zM5 9v6h4l5 5v-4.5L8.5 10H5z"/></svg>
+      </button>
+
+      <div class="vol" title="Volumen">
+        <span>🔊</span>
+        <input id="volRange" type="range" min="0" max="1" step="0.01" value="1" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay de desbloqueo si el autoplay es bloqueado -->
+<div class="gate" id="gate">
+  <div class="box">
+    <h2>Radio Futura</h2>
+    <p>Toque <strong>Reproducir</strong> para iniciar el audio (algunos navegadores bloquean el autoplay).</p>
+    <button id="gatePlay">▶ Reproducir</button>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="radio" playsinline autoplay muted preload="none" type="audio/mpeg"></audio>
+
+<script>
+  // --------- Config ---------
+  const STREAMS = [
+    "https://mediastreamm.com:8200/;stream.mp3",
+    "https://mediastreamm.com:8200/stream",
+    "https://mediastreamm.com/8200/stream?type=.mp3",
+    "https://mediastreamm.com/8200/stream",
+    "https://mediastreamm.com:8200/;"
+  ];
+
+  // --------- DOM ---------
+  const audio = document.getElementById('radio');
+  const statusEl = document.getElementById('status');
+  const playBtn = document.getElementById('playBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const volRange = document.getElementById('volRange');
+  const iconPlay = document.getElementById('iconPlay');
+  const iconPause = document.getElementById('iconPause');
+  const iconVol = document.getElementById('iconVol');
+  const iconMute = document.getElementById('iconMute');
+  const gate = document.getElementById('gate');
+  const gatePlay = document.getElementById('gatePlay');
+
+  function setStatus(t){ statusEl.textContent = t; }
+  function setPlayIcon(isPlaying){
+    iconPlay.style.display = isPlaying ? 'none' : 'block';
+    iconPause.style.display = isPlaying ? 'block' : 'none';
+  }
+  function setMuteIcon(isMuted){
+    iconVol.style.display = isMuted ? 'none' : 'block';
+    iconMute.style.display = isMuted ? 'block' : 'none';
+  }
+
+  let trying = false;
+  async function loadStreamList(){
+    if(trying) return; trying = true;
+    for(let i=0;i<STREAMS.length;i++){
+      const url = STREAMS[i] + (STREAMS[i].includes('?') ? '&' : '?') + 'nocache=' + Date.now();
+      audio.src = url; audio.load();
+      setStatus('Conectando…');
+      try{
+        audio.muted = true;
+        await audio.play();
+        setTimeout(()=>{ audio.muted = false; }, 250);
+        setStatus('En vivo'); setPlayIcon(true); trying = false; return;
+      }catch(e){ /* prueba siguiente */ }
+    }
+    // si nada funcionó, muestra puerta
+    gate.style.display = 'grid';
+    setStatus('Listo para reproducir');
+    trying = false;
+  }
+
+  // --------- Controles ---------
+  playBtn.addEventListener('click', async () => {
+    if(audio.paused){
+      try{ await audio.play(); setStatus('En vivo'); setPlayIcon(true); gate.style.display='none'; }
+      catch(e){ gate.style.display='grid'; setStatus('Listo para reproducir'); }
+    }else{
+      audio.pause(); setStatus('Pausado'); setPlayIcon(false);
+    }
+  });
+  stopBtn.addEventListener('click', () => {
+    const v = audio.volume;
+    loadStreamList();
+    audio.volume = v;
+  });
+  muteBtn.addEventListener('click', () => {
+    audio.muted = !audio.muted; setMuteIcon(audio.muted);
+  });
+  volRange.addEventListener('input', e => audio.volume = parseFloat(e.target.value));
+
+  // --------- Eventos audio ---------
+  audio.addEventListener('playing', ()=>{ setStatus('En vivo'); setPlayIcon(true); setMuteIcon(audio.muted); gate.style.display='none'; });
+  audio.addEventListener('pause', ()=>{ setStatus('Pausado'); setPlayIcon(false); });
+  audio.addEventListener('waiting', ()=> setStatus('Buffering…'));
+  audio.addEventListener('stalled', ()=> { setStatus('Conexión inestable…'); });
+  audio.addEventListener('error', ()=> { setStatus('Error — probando otra ruta…'); loadStreamList(); });
+  audio.addEventListener('ended', ()=> { setStatus('Reconectando…'); loadStreamList(); });
+
+  // --------- Puerta de autoplay ---------
+  gatePlay.addEventListener('click', async () => {
+    try{
+      await audio.play();
+      setStatus('En vivo'); setPlayIcon(true); gate.style.display='none';
+    }catch(e){
+      setStatus('No se pudo iniciar');
+    }
+  });
+
+  // --------- Start ---------
+  (async function start(){
+    await loadStreamList();
+    // desbloqueo por interacción si el navegador lo exige
+    const unlock = async () => {
+      try{ await audio.play(); gate.style.display='none'; setStatus('En vivo'); setPlayIcon(true); }catch{}
+      document.removeEventListener('click', unlock);
+      document.removeEventListener('keydown', unlock);
+    };
+    document.addEventListener('click', unlock);
+    document.addEventListener('keydown', unlock);
+  })();
+</script>
+</body>
+</html>
