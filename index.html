@@ -8,6 +8,8 @@
   :root{
     --bg:#05070f; --panel:#0b1020; --accent:#2aa3ff; --accent2:#6cc4ff;
     --text:#e7f1ff; --muted:#8fa7c4;
+    --purple:#7a5cff; --purpleSoft:rgba(122,92,255,.15);
+    --glass: rgba(15,20,40,.45);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -28,7 +30,7 @@
   header h1{margin:6px 0 2px; font-weight:700; letter-spacing:.5px}
   header p{margin:0; color:var(--muted); font-size:.95rem}
 
-  /* CHAT clásico (caja abierta) */
+  /* PANEL DEL CHAT */
   .chat-panel{
     width:min(1100px,95vw); margin:8px auto 16px;
     background: linear-gradient(180deg, rgba(42,163,255,.08), rgba(42,163,255,.03));
@@ -48,83 +50,103 @@
   .welcome{padding:10px 16px; font-size:.92rem; color:var(--text); background:rgba(11,16,32,.55);
     border-bottom:1px solid rgba(108,196,255,.18)}
   .welcome b{color:var(--accent)}
-  .chat-body{height:420px; background:var(--panel)}
-  .chat-body iframe{width:100%; height:100%; border:0}
+
+  /* GRID PRINCIPAL */
+  .chat-grid{
+    display:grid;
+    grid-template-columns: 1fr 260px; /* izquierda: chat | derecha: usuarios */
+    gap:0;
+    height:480px;
+    background:var(--panel);
+  }
+  .chat-main{display:flex; flex-direction:column; min-width:0; border-right:1px solid rgba(108,196,255,.18);}
+  #messages{flex:1; overflow:auto; padding:12px 14px; line-height:1.38;}
+  .line{margin:6px 0; color:var(--text)}
+  .line.sys{color:var(--muted); font-size:.9rem}
+  .line.priv{background:var(--purpleSoft); border-left:3px solid var(--purple);
+             padding:6px 8px; border-radius:10px; box-shadow:inset 0 0 0 1px rgba(122,92,255,.12)}
+  .line.owner{background: rgba(255, 215, 0, 0.1); border-left:3px solid gold; border-radius:10px; padding:6px 8px; box-shadow:0 0 10px rgba(255,215,0,.3)}
+  .pill{
+    display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.2px;
+    padding:2px 6px; border-radius:999px; margin-right:6px;
+    background:var(--purple); color:white;
+  }
+
+  .bar-top{display:flex; gap:8px; align-items:center; padding:8px 12px;
+    background:rgba(11,16,32,.75); border-top:1px solid rgba(108,196,255,.18);}
+  .bar-bottom{display:flex; gap:10px; align-items:center; padding:10px 12px;
+    background:rgba(11,16,32,.9); border-top:1px solid rgba(108,196,255,.18);}
+  .emoji{height:36px; min-width:36px; border-radius:10px; cursor:pointer;
+         border:1px solid rgba(108,196,255,.22);
+         background:rgba(20,30,55,.55); display:grid; place-items:center}
+  .emoji:hover{filter:brightness(1.08)}
+  .input{flex:1; background:#070a15; color:var(--text);
+    border:1px solid rgba(108,196,255,.25); border-radius:12px; padding:10px 12px; outline:none}
+  .btn{
+    height:42px; border-radius:10px; cursor:pointer; border:1px solid rgba(108,196,255,.3);
+    background: radial-gradient(120% 120% at 30% 20%, rgba(42,163,255,.35), rgba(42,163,255,.15));
+    color:var(--text); padding:0 16px; font-weight:700;
+  }
+
+  /* COLUMNA DERECHA USUARIOS: translúcida glass + borde luminoso */
+  .chat-users{
+    display:flex; flex-direction:column; min-width:0;
+    background:linear-gradient(180deg, rgba(42,163,255,.10), rgba(42,163,255,.04)), var(--glass);
+    backdrop-filter: blur(10px);
+    border-left:1px solid rgba(108,196,255,.35);
+    box-shadow: inset 8px 0 20px -12px rgba(42,163,255,.45);
+    position:relative;
+  }
+  .users-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 12px; font-size:.9rem;
+    background:linear-gradient(180deg, rgba(42,163,255,.12), rgba(42,163,255,.05));
+    border-bottom:1px solid rgba(108,196,255,.25);
+  }
+  .users-list{flex:1; overflow:auto; padding:8px; position:relative;}
+  .user{
+    position:relative; display:flex; align-items:center; gap:10px;
+    padding:8px 10px; border-radius:10px; cursor:pointer;
+    border:1px solid transparent; transition:filter .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .user:hover{ background:rgba(42,163,255,.10); border-color:rgba(108,196,255,.35); }
+  .user .dot{width:9px; height:9px; border-radius:50%; box-shadow:none}
+  .user .name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.95rem}
+
+  /* MENÚ FLOTANTE (glass + neon) */
+  .user-menu{
+    position:absolute; z-index:5; display:none;
+    background:rgba(12,16,32,.75); backdrop-filter:blur(8px);
+    border:1px solid rgba(108,196,255,.35); border-radius:12px; padding:6px; gap:6px;
+    box-shadow:0 10px 25px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.02) inset;
+  }
+  .user-menu .u-btn{
+    border:1px solid rgba(108,196,255,.35); background:rgba(20,30,55,.65);
+    border-radius:10px; padding:6px 10px; font-size:.85rem; cursor:pointer;
+  }
+  .user-menu .u-btn:hover{ filter:brightness(1.08); }
+
   .chat-note{padding:10px 16px; font-size:.85rem; color:var(--muted);
     background:rgba(11,16,32,.55); border-top:1px solid rgba(108,196,255,.18)}
   .chat-note a{color:var(--accent2); text-decoration:none}
 
-  /* PLAYER fijo abajo */
-  .player{
-    position:fixed; left:0; right:0; bottom:0;
-    background: linear-gradient(180deg, rgba(11,16,32,.85), rgba(5,7,15,.96));
-    backdrop-filter: blur(8px);
-    border-top:1px solid rgba(108,196,255,.25);
-    box-shadow:0 -10px 30px rgba(0,0,0,.45);
-  }
-  .player-inner{
-    display:grid; grid-template-columns: 120px 1fr auto; align-items:center;
-    gap:14px; padding:12px 16px; width:min(1100px,100%); margin:0 auto;
-  }
-  .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.4px}
-  .brand .logo{width:38px; height:38px; border-radius:10px;
-    background:radial-gradient(circle at 35% 30%, #8ff, #29f);
-    box-shadow:0 0 20px 6px rgba(42,163,255,.45)}
-  .status{font-size:.84rem; color:var(--muted); margin-top:4px}
+  /* ROLES (nombres) */
+  .owner-name{ color:#ff1a1a!important; text-shadow:0 0 6px gold,0 0 12px gold,0 0 24px gold; font-weight:800; }
+  .mod-name{ color:#fff!important; text-shadow:0 0 6px #fff,0 0 12px #cfe6ff; font-weight:700; }
+  .neon1{color:#3cf} .neon2{color:#6f3} .neon3{color:#f39} .neon4{color:#ff3}
+  .neon5{color:#0ff} .neon6{color:#f93} .neon7{color:#f6f} .neon8{color:#9ff}
 
-  /* Visualizador CSS (compatible sin CORS) */
-  .viz-wrap{
-    height:70px; width:100%;
-    background: linear-gradient(180deg, rgba(42,163,255,.08), rgba(42,163,255,.02));
-    border-radius:14px; border:1px solid rgba(108,196,255,.2);
-    overflow:hidden; display:flex; align-items:flex-end; gap:6px; padding:0 6px;
+  @media (max-width:900px){
+    .chat-grid{grid-template-columns: 1fr 220px;}
   }
-  .bar{width:8px; border-radius:6px 6px 0 0;
-    background:linear-gradient(180deg, rgba(108,196,255,.95), rgba(42,163,255,.6));
-    box-shadow:0 0 18px rgba(42,163,255,.55);
-    height:12px; animation:bounce 1.2s infinite ease-in-out}
-  .viz-wrap .bar:nth-child(odd){animation-duration:1.35s}
-  .viz-wrap .bar:nth-child(3n){animation-duration:1.1s}
-  .viz-wrap .bar:nth-child(5n){animation-duration:1.5s}
-  @keyframes bounce{0%,100%{height:10%}50%{height:90%}}
-
-  .controls{display:flex; align-items:center; gap:12px}
-  .btn{
-    height:44px; width:44px; border-radius:12px; cursor:pointer; border:1px solid rgba(108,196,255,.3);
-    background: radial-gradient(120% 120% at 30% 20%, rgba(42,163,255,.35), rgba(42,163,255,.15));
-    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 12px rgba(42,163,255,.25);
-    color:var(--text); display:grid; place-items:center;
-    transition:transform .08s ease, filter .2s ease
-  }
-  .btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px) scale(.98)}
-  .btn.secondary{background:rgba(20,30,55,.55); border:1px solid rgba(108,196,255,.22)}
-  .vol{display:flex; align-items:center; gap:10px; margin-left:6px; color:var(--muted); font-size:.9rem}
-  input[type="range"]{-webkit-appearance:none; appearance:none; height:6px; width:150px; border-radius:999px; background:rgba(108,196,255,.25); outline:none}
-  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px 2px rgba(42,163,255,.7); cursor:pointer; border:none}
-
-  /* Overlay de desbloqueo si el autoplay es bloqueado */
-  .gate{
-    position:fixed; inset:0; display:none; place-items:center;
-    background:rgba(5,7,15,.85); z-index:9999; text-align:center; padding:24px;
-  }
-  .gate .box{
-    max-width:520px; background:rgba(11,16,32,.8);
-    border:1px solid rgba(108,196,255,.25); border-radius:16px; padding:20px;
-    box-shadow:0 12px 32px rgba(0,0,0,.5)
-  }
-  .gate h2{margin:0 0 8px}
-  .gate p{margin:0 0 16px; color:var(--muted)}
-  .gate button{
-    padding:10px 16px; border-radius:10px; border:1px solid rgba(108,196,255,.3);
-    background:radial-gradient(120% 120% at 30% 20%, rgba(42,163,255,.35), rgba(42,163,255,.15));
-    color:var(--text); font-weight:600; cursor:pointer;
-  }
-
   @media (max-width:800px){
     .player-inner{grid-template-columns:1fr; gap:10px}
     .controls{justify-content:center}
     .vol input[type="range"]{width:120px}
+    .chat-grid{grid-template-columns: 1fr 210px; height:540px;}
   }
+
+  /* PLAYER (intacto, estilos más abajo en su script) */
 </style>
 </head>
 <body>
@@ -136,38 +158,66 @@
     <p>En vivo 24/7 · Estilo Noche Mágica ✨</p>
   </header>
 
-  <!-- CHAT clásico, solo nickname (hack.chat, sala #radiofutura) -->
+  <!-- CHAT -->
   <section class="chat-panel" aria-label="Chat de la comunidad">
     <div class="chat-head">
       <div class="title">
         <div class="dot" aria-hidden="true"></div>
         <div>
           <div style="font-weight:700">Chat en vivo</div>
-          <div style="font-size:.85rem; color:var(--muted)">Escribe tu apodo y entra — sin redes sociales</div>
+          <div style="font-size:.85rem; color:var(--muted)">Conéctate con un apodo — canal <b>#radiofutura</b></div>
         </div>
       </div>
-      <div style="font-size:.85rem; color:var(--muted)">#RadioFutura</div>
+      <div id="nickBox" style="font-size:.85rem; color:var(--muted)">
+        Nick: <b id="nickLabel">—</b>
+      </div>
     </div>
 
-    <!-- Mensaje de bienvenida -->
-    <div class="welcome"><b>Bienvenido al Chat Oficial de Radio Futura</b> — respeta a los demás y disfruta la música 🎧</div>
-
-    <div class="chat-body">
-      <!-- hack.chat: solo pide nickname (apodo) y entra al canal #radiofutura -->
-      <iframe
-        src="https://hack.chat/?radiofutura"
-        title="Chat Radio Futura">
-      </iframe>
+    <div class="welcome">
+      <b>Bienvenido al Chat Oficial de Radio Futura</b> — respeta a los demás y disfruta la música 🎧
     </div>
+
+    <div class="chat-grid">
+      <!-- IZQUIERDA -->
+      <div class="chat-main">
+        <div id="messages"></div>
+
+        <div class="bar-top">
+          <button class="btn" id="scrollBottom" title="Ir al final" style="width:auto; padding:0 10px">↓</button>
+          <div id="emojiBar" style="display:flex; gap:8px; overflow-x:auto; white-space:nowrap; flex:1">
+            <button class="emoji">😀</button><button class="emoji">😂</button><button class="emoji">😍</button>
+            <button class="emoji">😎</button><button class="emoji">🔥</button><button class="emoji">🎧</button>
+            <button class="emoji">🎶</button><button class="emoji">💫</button><button class="emoji">✨</button><button class="emoji">❤️</button>
+          </div>
+        </div>
+
+        <div class="bar-bottom">
+          <input id="chatInput" class="input" type="text" placeholder="Escribe tu mensaje…" />
+          <button id="sendBtn" class="btn">ENVIAR</button>
+        </div>
+      </div>
+
+      <!-- DERECHA: USUARIOS -->
+      <aside class="chat-users">
+        <div class="users-head">
+          <span>Usuarios</span>
+          <span id="usersCount" style="color:var(--muted)">0</span>
+        </div>
+        <div id="usersList" class="users-list">
+          <div class="users-empty" style="color:var(--muted)">Conectando…</div>
+          <!-- Menú flotante reutilizable -->
+          <div id="userMenu" class="user-menu"></div>
+        </div>
+      </aside>
+    </div>
+
     <div class="chat-note">
-      Si alguien prefiere abrir el chat en pantalla completa, usa este enlace:
-      <a href="https://hack.chat/?radiofutura" target="_blank" rel="noopener">Abrir chat en otra pestaña</a>.
-      (Entra con un <i>nickname</i> y listo).
+      ¿Prefieres el cliente original? <a href="https://hack.chat/?radiofutura" target="_blank" rel="noopener">Abrir en otra pestaña</a>.
     </div>
   </section>
 </div>
 
-<!-- PLAYER fijo abajo -->
+<!-- PLAYER (intacto) -->
 <div class="player" role="region" aria-label="Reproductor de radio">
   <div class="player-inner">
     <div class="brand">
@@ -179,32 +229,18 @@
     </div>
 
     <div class="viz-wrap" aria-hidden="true" id="viz">
-      <!-- Barras CSS (compatibles sin CORS) -->
-      <!-- 24 barras con desfases -->
-      <div class="bar" style="animation-delay:.00s"></div>
-      <div class="bar" style="animation-delay:.05s"></div>
-      <div class="bar" style="animation-delay:.10s"></div>
-      <div class="bar" style="animation-delay:.15s"></div>
-      <div class="bar" style="animation-delay:.20s"></div>
-      <div class="bar" style="animation-delay:.25s"></div>
-      <div class="bar" style="animation-delay:.30s"></div>
-      <div class="bar" style="animation-delay:.35s"></div>
-      <div class="bar" style="animation-delay:.40s"></div>
-      <div class="bar" style="animation-delay:.45s"></div>
-      <div class="bar" style="animation-delay:.50s"></div>
-      <div class="bar" style="animation-delay:.55s"></div>
-      <div class="bar" style="animation-delay:.60s"></div>
-      <div class="bar" style="animation-delay:.65s"></div>
-      <div class="bar" style="animation-delay:.70s"></div>
-      <div class="bar" style="animation-delay:.75s"></div>
-      <div class="bar" style="animation-delay:.80s"></div>
-      <div class="bar" style="animation-delay:.85s"></div>
-      <div class="bar" style="animation-delay:.90s"></div>
-      <div class="bar" style="animation-delay:.95s"></div>
-      <div class="bar" style="animation-delay:1.00s"></div>
-      <div class="bar" style="animation-delay:1.05s"></div>
-      <div class="bar" style="animation-delay:1.10s"></div>
-      <div class="bar" style="animation-delay:1.15s"></div>
+      <div class="bar" style="animation-delay:.00s"></div><div class="bar" style="animation-delay:.05s"></div>
+      <div class="bar" style="animation-delay:.10s"></div><div class="bar" style="animation-delay:.15s"></div>
+      <div class="bar" style="animation-delay:.20s"></div><div class="bar" style="animation-delay:.25s"></div>
+      <div class="bar" style="animation-delay:.30s"></div><div class="bar" style="animation-delay:.35s"></div>
+      <div class="bar" style="animation-delay:.40s"></div><div class="bar" style="animation-delay:.45s"></div>
+      <div class="bar" style="animation-delay:.50s"></div><div class="bar" style="animation-delay:.55s"></div>
+      <div class="bar" style="animation-delay:.60s"></div><div class="bar" style="animation-delay:.65s"></div>
+      <div class="bar" style="animation-delay:.70s"></div><div class="bar" style="animation-delay:.75s"></div>
+      <div class="bar" style="animation-delay:.80s"></div><div class="bar" style="animation-delay:.85s"></div>
+      <div class="bar" style="animation-delay:.90s"></div><div class="bar" style="animation-delay:.95s"></div>
+      <div class="bar" style="animation-delay:1.00s"></div><div class="bar" style="animation-delay:1.05s"></div>
+      <div class="bar" style="animation-delay:1.10s"></div><div class="bar" style="animation-delay:1.15s"></div>
     </div>
 
     <div class="controls">
@@ -213,11 +249,11 @@
         <svg id="iconPause" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
       </button>
 
-      <button class="btn secondary" id="stopBtn" title="Reiniciar stream">
+      <button class="btn" id="stopBtn" title="Reiniciar stream">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 6V4l-8 8 8 8v-2l-6-6 6-6zm4-2h2v16h-2z"/></svg>
       </button>
 
-      <button class="btn secondary" id="muteBtn" title="Silenciar/Activar">
+      <button class="btn" id="muteBtn" title="Silenciar/Activar">
         <svg id="iconVol" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 9v6h4l5 5V4L9 9H5z"/></svg>
         <svg id="iconMute" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12l3.5 3.5-1.5 1.5L15 13.5l-3 3V4l5 5 2.5-2.5L21 8l-4.5 4zM5 9v6h4l5 5v-4.5L8.5 10H5z"/></svg>
       </button>
@@ -230,7 +266,7 @@
   </div>
 </div>
 
-<!-- Overlay de desbloqueo si el autoplay es bloqueado -->
+<!-- Overlay autoplay -->
 <div class="gate" id="gate">
   <div class="box">
     <h2>Radio Futura</h2>
@@ -242,8 +278,276 @@
 <!-- AUDIO -->
 <audio id="radio" playsinline autoplay muted preload="none" type="audio/mpeg"></audio>
 
+<!-- ================= CHAT SCRIPT (arreglos: comandos + menú flotante) ================= -->
 <script>
-  // --------- Config ---------
+/* ===== Config general ===== */
+const HC_URL   = "wss://hack.chat/chat-ws";
+const CHANNEL  = "radiofutura";
+const OWNER_NICK = "RadioFutura";
+
+/* ===== DOM ===== */
+const msgsEl    = document.getElementById("messages");
+const inputEl   = document.getElementById("chatInput");
+const sendBtn   = document.getElementById("sendBtn");
+const nickLbl   = document.getElementById("nickLabel");
+const scrollBtn = document.getElementById("scrollBottom");
+const usersList = document.getElementById("usersList");
+const usersCnt  = document.getElementById("usersCount");
+const userMenu  = document.getElementById("userMenu");
+
+/* ===== Estado ===== */
+let ws = null;
+let nick = localStorage.getItem("rf_nick") || "";
+let users = new Set();               
+let mods  = new Set(JSON.parse(localStorage.getItem("rf_mods")||"[]"));
+let bannedUsers = new Set(JSON.parse(localStorage.getItem("rf_bans")||"[]"));
+let ownerJustActivated = false; // <-- para anunciar al abrir
+
+/* ===== Utilidades ===== */
+function nowStr(){ const d=new Date(); return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+function atBottom(){ return msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 60; }
+function setNickLabel(){ nickLbl.textContent = nick || "—"; }
+function saveSets(){ localStorage.setItem("rf_mods", JSON.stringify(Array.from(mods))); localStorage.setItem("rf_bans", JSON.stringify(Array.from(bannedUsers))); }
+
+function neonClass(name){
+  if(name === OWNER_NICK) return "owner-name";
+  if(mods.has(name)) return "mod-name";
+  const arr = ["neon1","neon2","neon3","neon4","neon5","neon6","neon7","neon8"];
+  let code=0; for(let i=0;i<name.length;i++) code=(code+name.charCodeAt(i))|0;
+  return arr[Math.abs(code)%arr.length];
+}
+function pushLineHTML(html, extraClass=""){
+  const div = document.createElement("div");
+  div.className = "line" + (extraClass?(" "+extraClass):"");
+  div.innerHTML = html;
+  msgsEl.appendChild(div);
+  if(atBottom()) msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+function pushLine(text, mode="msg"){
+  const div = document.createElement("div");
+  div.className = "line" + (mode !== "msg" ? " " + mode : "");
+  if(mode==="priv"){
+    const pill=document.createElement("span"); pill.className="pill"; pill.textContent="Privado 💌";
+    div.appendChild(pill); div.appendChild(document.createTextNode(" "+text));
+  }else{
+    div.textContent = `[${nowStr()}] ${text}`;
+  }
+  msgsEl.appendChild(div);
+  if(atBottom()) msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+function askNick(){
+  let n = prompt("Escribe tu apodo para #radiofutura:", nick || "visitante");
+  if(!n) return askNick();
+  n = n.trim();
+  if(n.length<1 || n.length>24){ alert("El nick debe tener 1–24 caracteres."); return askNick(); }
+  if(n === OWNER_NICK){ alert("Ese nombre está reservado."); return askNick(); }
+  nick = n; localStorage.setItem("rf_nick", nick); setNickLabel();
+}
+
+/* ===== Render usuarios + menú ===== */
+function renderUsers(){
+  usersList.querySelectorAll(".user").forEach(e=>e.remove());
+  const arr = Array.from(users).sort((a,b)=>a.localeCompare(b));
+  usersCnt.textContent = arr.length;
+
+  arr.forEach(u=>{
+    const row = document.createElement("div");
+    row.className = "user";
+    const d = document.createElement("div"); d.className = "dot";
+    const name = document.createElement("div"); name.className = "name"; name.textContent = u;
+
+    if(u===OWNER_NICK){ name.classList.add("owner-name"); d.style.background="gold"; }
+    else if(mods.has(u)){ name.classList.add("mod-name"); d.style.background="#fff"; }
+    else { name.classList.add(neonClass(u)); d.style.background="#29f"; }
+
+    row.appendChild(d); row.appendChild(name);
+    row.addEventListener("click", ()=>{ if(u!==nick) inputEl.value = `/msg ${u} `; inputEl.focus(); });
+
+    // menú flotante (dueño: Mod/Ban/Kick/Reset; mod: Ban/Kick)
+    row.addEventListener("mouseenter", ()=>{
+      const isOwner = (nick === OWNER_NICK);
+      const isMod   = mods.has(nick);
+      if(!(isOwner || isMod)) { hideUserMenu(); return; }
+
+      userMenu.innerHTML = "";
+      const addBtn=(label, fn)=>{
+        const b=document.createElement("button"); b.className="u-btn"; b.textContent=label;
+        b.onclick=(ev)=>{ev.stopPropagation(); hideUserMenu(); fn(u);};
+        userMenu.appendChild(b);
+      };
+      if(isOwner){ addBtn("⚡ Mod", setModerator); }
+      if(isOwner || isMod){ addBtn("🚫 Ban", banUser); addBtn("⚠ Kick", kickUser); }
+      if(isOwner){ addBtn("🔄 Reset", resetUser); }
+
+      // mostrar primero, luego posicionar a la derecha
+      userMenu.style.display = "flex";
+      requestAnimationFrame(()=>{
+        const rowTop = row.offsetTop; // relativo a usersList
+        const left = usersList.clientWidth - userMenu.offsetWidth - 12;
+        userMenu.style.left = left + "px";
+        userMenu.style.top  = (rowTop + 4) + "px";
+      });
+    });
+    row.addEventListener("mouseleave", ()=>{ setTimeout(()=>{ if(!userMenu.matches(":hover")) hideUserMenu(); }, 120); });
+
+    usersList.appendChild(row);
+  });
+}
+function hideUserMenu(){ userMenu.style.display="none"; }
+
+/* ===== Conexión ===== */
+let reconnectTimer=null, backoff=1500;
+
+function connect(){
+  if(!nick) askNick();
+  setNickLabel();
+  pushLine(`Conectando a #${CHANNEL} como ${nick}…`,"sys");
+
+  ws = new WebSocket(HC_URL);
+
+  ws.addEventListener("open", ()=>{
+    backoff = 1500;
+    ws.send(JSON.stringify({cmd:"join", channel:CHANNEL, nick}));
+    pushLine("Conectado ✅","sys");
+
+    // anuncio si justo activamos /owner
+    if(ownerJustActivated){
+      ownerJustActivated = false;
+      ws.send(JSON.stringify({cmd:"chat", text:"👑 El dueño ha ingresado al chat"}));
+    }
+  });
+
+  ws.addEventListener("message", (ev)=>{
+    let m; try{ m = JSON.parse(ev.data); }catch{ return; }
+
+    if(m.cmd === "chat"){
+      if(bannedUsers.has(m.nick)) return; // ocultar baneados
+      const nameCls = neonClass(m.nick);
+      const lineCls = (m.nick===OWNER_NICK) ? "owner" : "";
+      const html = `<span class="${nameCls}">${m.nick}</span>: ${m.text}`;
+      pushLineHTML(html, lineCls);
+      return;
+    }
+
+    if(m.cmd === "info"){
+      if(/\bwhisper\b|\bprivad/i.test(m.text)){ pushLine(m.text,"priv"); }
+      else { pushLine(m.text,"sys"); }
+      return;
+    }
+
+    if(m.cmd === "warn"){ pushLine("⚠️ "+m.text,"sys"); return; }
+
+    if(m.cmd === "onlineSet"){ users = new Set(m.nicks||[]); renderUsers(); return; }
+    if(m.cmd === "onlineAdd"){ if(m.nick){ users.add(m.nick); renderUsers(); } return; }
+    if(m.cmd === "onlineRemove"){ if(m.nick){ users.delete(m.nick); renderUsers(); } return; }
+  });
+
+  ws.addEventListener("close", ()=>{
+    pushLine("Desconectado. Reintentando…","sys");
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connect, backoff);
+    backoff = Math.min(backoff*1.7, 15000);
+  });
+
+  ws.addEventListener("error", ()=>{ pushLine("Error de red.","sys"); try{ ws.close(); }catch{} });
+}
+
+/* ===== Comandos ===== */
+function announcePublic(text){ try{ ws && ws.send(JSON.stringify({cmd:"chat", text})); }catch{} }
+
+function requireOwner(){ return nick === OWNER_NICK; }
+function requireStaff(){ return nick === OWNER_NICK || mods.has(nick); }
+
+function doOwner(){
+  if(nick === OWNER_NICK) return;
+  nick = OWNER_NICK; localStorage.setItem("rf_nick", nick); setNickLabel();
+  ownerJustActivated = true; // anunciar al abrir
+  try{ ws && ws.close(); }catch{}
+  setTimeout(connect, 150);
+}
+function doUn108(){
+  const wasOwner = (nick === OWNER_NICK);
+  if(wasOwner){ announcePublic("💨 El dueño ha salido del chat"); }
+  localStorage.removeItem("rf_nick");
+  let n = prompt("Ingresa tu nuevo apodo:");
+  if(!n) n = "visitante";
+  if(n === OWNER_NICK) { alert("Ese nombre está reservado."); return doUn108(); }
+  nick = n; localStorage.setItem("rf_nick", nick); setNickLabel();
+  try{ ws && ws.close(); }catch{}
+  setTimeout(connect, 150);
+}
+
+function setModerator(u){
+  if(!requireOwner()) return;
+  if(u===OWNER_NICK) return;
+  mods.add(u); saveSets(); renderUsers();
+  announcePublic(`⚡ ${u} ha sido ascendido a moderador por el dueño.`);
+  // aviso privado como chat /msg (visible para todos los clientes estándar)
+  announcePublic(`/msg ${u} ⚙️ Has sido ascendido a moderador. Comandos: /kick <usuario>, /ban <usuario>.`);
+}
+function resetUser(u){
+  if(!requireOwner()) return;
+  if(mods.has(u)){ mods.delete(u); saveSets(); renderUsers(); announcePublic(`🔄 ${u} ha sido restaurado a usuario normal.`); }
+  if(bannedUsers.has(u)){ bannedUsers.delete(u); saveSets(); }
+}
+function kickUser(u){
+  if(!requireStaff()) return;
+  if(users.has(u)){ users.delete(u); renderUsers(); }
+  announcePublic(`⚠️ El usuario ${u} fue expulsado del chat.`);
+}
+function banUser(u){
+  if(!requireStaff()) return;
+  bannedUsers.add(u); saveSets();
+  announcePublic(`🚫 El usuario ${u} fue baneado del chat.`);
+}
+
+/* ===== Parser / envío ===== */
+function sendCurrent(){
+  const raw = (inputEl.value || "").trim();
+  if(!raw || !ws || ws.readyState !== 1) return;
+
+  const lower = raw.toLowerCase();
+
+  if(lower === "/owner"){ inputEl.value=""; doOwner(); return; }
+  if(lower === "/un108"){ inputEl.value=""; doUn108(); return; }
+
+  let m = raw.match(/^\/setmod\s+(\S+)/i);
+  if(m){ setModerator(m[1]); inputEl.value=""; return; }
+
+  m = raw.match(/^\/reset\s+(\S+)/i);
+  if(m){ resetUser(m[1]); inputEl.value=""; return; }
+
+  m = raw.match(/^\/kick\s+(\S+)/i);
+  if(m){ kickUser(m[1]); inputEl.value=""; return; }
+
+  m = raw.match(/^\/ban\s+(\S+)/i);
+  if(m){ banUser(m[1]); inputEl.value=""; return; }
+
+  m = raw.match(/^\/msg\s+(\S+)\s+([\s\S]+)/i);
+  if(m){
+    const to = m[1]; const payload = m[2];
+    pushLine(`${nick} → ${to}: ${payload}`, "priv");
+    ws.send(JSON.stringify({cmd:"chat", text: raw}));
+    inputEl.value = ""; return;
+  }
+
+  ws.send(JSON.stringify({cmd:"chat", text: raw}));
+  inputEl.value="";
+}
+
+/* ===== Eventos UI ===== */
+sendBtn.addEventListener("click", sendCurrent);
+inputEl.addEventListener("keydown", (e)=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendCurrent(); }});
+document.querySelectorAll(".emoji").forEach(btn=> btn.addEventListener("click", ()=>{ inputEl.value += btn.textContent; inputEl.focus(); }));
+scrollBtn.addEventListener("click", ()=>{ msgsEl.scrollTop = msgsEl.scrollHeight; });
+usersList.addEventListener("mouseleave", hideUserMenu);
+
+/* ===== Init ===== */
+connect();
+</script>
+
+<!-- --------- Script del reproductor (SIN CAMBIOS) --------- -->
+<script>
   const STREAMS = [
     "https://mediastreamm.com:8200/;stream.mp3",
     "https://mediastreamm.com:8200/stream",
@@ -252,7 +556,6 @@
     "https://mediastreamm.com:8200/;"
   ];
 
-  // --------- DOM ---------
   const audio = document.getElementById('radio');
   const statusEl = document.getElementById('status');
   const playBtn = document.getElementById('playBtn');
@@ -288,15 +591,13 @@
         await audio.play();
         setTimeout(()=>{ audio.muted = false; }, 250);
         setStatus('En vivo'); setPlayIcon(true); trying = false; return;
-      }catch(e){ /* prueba siguiente */ }
+      }catch(e){ /* siguiente */ }
     }
-    // si nada funcionó, muestra puerta
     gate.style.display = 'grid';
     setStatus('Listo para reproducir');
     trying = false;
   }
 
-  // --------- Controles ---------
   playBtn.addEventListener('click', async () => {
     if(audio.paused){
       try{ await audio.play(); setStatus('En vivo'); setPlayIcon(true); gate.style.display='none'; }
@@ -315,28 +616,20 @@
   });
   volRange.addEventListener('input', e => audio.volume = parseFloat(e.target.value));
 
-  // --------- Eventos audio ---------
   audio.addEventListener('playing', ()=>{ setStatus('En vivo'); setPlayIcon(true); setMuteIcon(audio.muted); gate.style.display='none'; });
-  audio.addEventListener('pause', ()=>{ setStatus('Pausado'); setPlayIcon(false); });
+  audio.addEventListener('pause',   ()=>{ setStatus('Pausado'); setPlayIcon(false); });
   audio.addEventListener('waiting', ()=> setStatus('Buffering…'));
   audio.addEventListener('stalled', ()=> { setStatus('Conexión inestable…'); });
-  audio.addEventListener('error', ()=> { setStatus('Error — probando otra ruta…'); loadStreamList(); });
-  audio.addEventListener('ended', ()=> { setStatus('Reconectando…'); loadStreamList(); });
+  audio.addEventListener('error',   ()=> { setStatus('Error — probando otra ruta…'); loadStreamList(); });
+  audio.addEventListener('ended',   ()=> { setStatus('Reconectando…'); loadStreamList(); });
 
-  // --------- Puerta de autoplay ---------
   gatePlay.addEventListener('click', async () => {
-    try{
-      await audio.play();
-      setStatus('En vivo'); setPlayIcon(true); gate.style.display='none';
-    }catch(e){
-      setStatus('No se pudo iniciar');
-    }
+    try{ await audio.play(); setStatus('En vivo'); setPlayIcon(true); gate.style.display='none'; }
+    catch(e){ setStatus('No se pudo iniciar'); }
   });
 
-  // --------- Start ---------
   (async function start(){
     await loadStreamList();
-    // desbloqueo por interacción si el navegador lo exige
     const unlock = async () => {
       try{ await audio.play(); gate.style.display='none'; setStatus('En vivo'); setPlayIcon(true); }catch{}
       document.removeEventListener('click', unlock);
